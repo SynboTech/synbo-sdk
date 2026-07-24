@@ -26,6 +26,15 @@ export interface BridgeResponse {
   error?: BridgeErrorShape;
 }
 
+export interface BridgeDappMetadata {
+  id?: string;
+  origin: string;
+  name?: string;
+  iconUrl?: string;
+  /** True only when the server resolved a listed dApp catalog entry. */
+  verified: boolean;
+}
+
 export type ControlFrame =
   | { bridge: 'peer_joined' }
   | { bridge: 'peer_left' }
@@ -35,8 +44,12 @@ export type ControlFrame =
 export function parseControlFrame(text: string): ControlFrame | null {
   if (!text.startsWith('{')) return null;
   try {
-    const parsed = JSON.parse(text);
-    if (parsed && typeof parsed.bridge === 'string') return parsed as ControlFrame;
+    const parsed = JSON.parse(text) as { bridge?: unknown; code?: unknown };
+    if (parsed?.bridge === 'peer_joined') return { bridge: 'peer_joined' };
+    if (parsed?.bridge === 'peer_left') return { bridge: 'peer_left' };
+    if (parsed?.bridge === 'error' && typeof parsed.code === 'string') {
+      return { bridge: 'error', code: parsed.code };
+    }
   } catch {
     /* ciphertext frames are base64, not JSON */
   }

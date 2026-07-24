@@ -1,6 +1,6 @@
 {
   "name": "@synbo/bridge-sdk",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Connect third-party dApps / App A to SynboWallet: Wallet Bridge, deep-link helpers, and wallet brand metadata (logo).",
   "type": "module",
   "main": "dist/index.js",

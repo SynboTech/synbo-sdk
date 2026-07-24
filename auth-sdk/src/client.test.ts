@@ -89,7 +89,7 @@ describe('AuthSdk', () => {
 
     const auth = createAuthSdk({
       baseUrl: 'http://auth.test',
-      clientSource: {clientId: 'synbo-wallet', platform: 'ios', rootDomain: 'synbo.ai'},
+      clientSource: {clientId: 'synbo-wallet', platform: 'ios', rootDomain: 'synbo.ai', deviceId: 'install-1', deviceModel: 'iPhone', appVersion: '2.0.0'},
     });
     await auth.verifyWalletSignature({address: '0x1', message: 'm', nonce: 'n', signature: '0xsig'});
     const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
@@ -97,11 +97,23 @@ describe('AuthSdk', () => {
       clientId: 'synbo-wallet',
       platform: 'ios',
       rootDomain: 'synbo.ai',
+      deviceId: 'install-1',
+      deviceModel: 'iPhone',
+      appVersion: '2.0.0',
     });
-    expect(init.headers).toMatchObject({
+    expect(init.headers).not.toHaveProperty('X-Synbo-Client-Id');
+    expect(init.headers).not.toHaveProperty('X-Synbo-Platform');
+    expect(init.headers).not.toHaveProperty('X-Synbo-Device-Id');
+    expect(init.headers).not.toHaveProperty('X-Synbo-Device-Model');
+    expect(init.headers).not.toHaveProperty('X-Synbo-App-Version');
+    await auth.getMe('access');
+    const authenticatedInit = fetchMock.mock.calls[1]?.[1] as RequestInit;
+    expect(authenticatedInit.headers).toMatchObject({
+      Authorization: 'Bearer access',
       'X-Synbo-Client-Id': 'synbo-wallet',
       'X-Synbo-Platform': 'ios',
     });
+    expect(authenticatedInit.headers).not.toHaveProperty('X-Synbo-Device-Id');
   });
 
   it('rotates refresh with optional source and supports profile/device APIs', async () => {

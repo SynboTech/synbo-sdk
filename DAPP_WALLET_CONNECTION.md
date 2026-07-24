@@ -32,8 +32,11 @@ App 内打开站点 ──► 注入 ethereum ──► 审批 UI     （不走 
 
 ```text
 synbowallet://open?url=<encodeURIComponent(https://your.dapp/...)>
-https://link.synbo.club/open?url=<encodeURIComponent(https://your.dapp/...)>
+https://bridge.synbo.ai/open#url=<encodeURIComponent(https://your.dapp/...)>
 ```
+
+新 SDK 只生成 `bridge.synbo.ai`；钱包在迁移期仍接受旧的
+`link.synbo.club` Universal Link。
 
 SDK 助手：
 
@@ -83,7 +86,7 @@ if (isSynboWalletInjected()) {
 
 ```text
 synbowallet://wc?uri=<encoded wc uri>
-https://link.synbo.club/wc?uri=<encoded wc uri>
+https://bridge.synbo.ai/wc#uri=<encoded wc uri>
 ```
 
 ## 常见误区

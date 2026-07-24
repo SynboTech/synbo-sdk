@@ -14,7 +14,7 @@ describe('detect', () => {
       `synbowallet://open?url=${encodeURIComponent(url)}`,
     );
     expect(buildOpenInWalletUrl(url, { universal: true })).toBe(
-      `https://link.synbo.club/open?url=${encodeURIComponent(url)}`,
+      `https://bridge.synbo.ai/open#url=${encodeURIComponent(url)}`,
     );
   });
 });

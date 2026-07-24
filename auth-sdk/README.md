@@ -72,6 +72,20 @@ const me = await auth.getMe(session.accessToken);
 
 浏览器前端无需手工填写来源。Auth-server 会从真实 HTTP `Origin` 推导 `clientId`，支持 `*.synbo.ai`、`*.synbo.io`、`*.synbo.xyz`，调用方传入的浏览器 `clientId` 不能覆盖该结果。SDK 不会尝试设置浏览器禁止修改的 `Origin` Header。
 
+Access Token 从 HS256 无感升级到 Ed25519 不改变 SDK 接口、Header 或存储方式。
+旧 HS256 Token 在兼容窗口内继续使用，新登录或 refresh 自动获得 Ed25519 Token；
+兼容窗口由后端统一的 `JWT_LEGACY_HS256_ACCEPT_UNTIL` 截止，前端无需增加任何操作；
+前端不解析签名算法，也不要求用户重新签名或重新登录。
+
+原生应用还可以在 `clientSource` 中无感提供 `deviceId`、`deviceModel` 和
+`appVersion`。三者均为可选项，不会增加登录步骤；`deviceId` 应使用随机的
+安装级 ID，不能使用 IMEI、MAC 等硬件标识。Auth-server 只保存其哈希结果，
+用于新设备与异常区位统计。
+
+登录与刷新会把这些可选字段放在 HTTPS JSON body 中。SDK 不会把原始 `deviceId`、
+机型或版本重复放入 Header；已认证请求只使用允许跨域的
+`X-Synbo-Client-Id`、`X-Synbo-Platform` 做非安全性的活动来源统计。
+
 ---
 
 ## API 一览

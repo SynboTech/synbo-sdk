@@ -14,8 +14,13 @@ export function parseControlFrame(text) {
         return null;
     try {
         const parsed = JSON.parse(text);
-        if (parsed && typeof parsed.bridge === 'string')
-            return parsed;
+        if (parsed?.bridge === 'peer_joined')
+            return { bridge: 'peer_joined' };
+        if (parsed?.bridge === 'peer_left')
+            return { bridge: 'peer_left' };
+        if (parsed?.bridge === 'error' && typeof parsed.code === 'string') {
+            return { bridge: 'error', code: parsed.code };
+        }
     }
     catch {
         /* ciphertext frames are base64, not JSON */

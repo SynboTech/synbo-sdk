@@ -22,7 +22,7 @@ describe('walletMeta', () => {
       `synbowallet://wc?uri=${encodeURIComponent(wc)}`,
     );
     expect(buildWalletConnectDeepLink(wc, { universal: true })).toBe(
-      `https://link.synbo.club/wc?uri=${encodeURIComponent(wc)}`,
+      `https://bridge.synbo.ai/wc#uri=${encodeURIComponent(wc)}`,
     );
   });
 
@@ -30,7 +30,7 @@ describe('walletMeta', () => {
     const pairing = 'synbo://bridge?sid=abc&key=dGVzdA';
     expect(buildBridgeLaunchUrl(pairing)).toBe(pairing);
     expect(buildBridgeLaunchUrl(pairing, { universal: true })).toBe(
-      'https://link.synbo.club/bridge?sid=abc&key=dGVzdA',
+      'https://bridge.synbo.ai/bridge#sid=abc&key=dGVzdA',
     );
   });
 });

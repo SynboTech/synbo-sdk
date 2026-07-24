@@ -44,6 +44,8 @@ describe('protocol crypto', () => {
 describe('control frames and pairing URI', () => {
   it('recognizes bridge control frames only', () => {
     expect(parseControlFrame('{"bridge":"peer_joined"}')).toEqual({ bridge: 'peer_joined' });
+    expect(parseControlFrame('{"bridge":"peer_joined","dapp":{"origin":"https://app.synbo.io","verified":true}}')).toEqual({ bridge: 'peer_joined' });
+    expect(parseControlFrame('{"bridge":"made_up"}')).toBeNull();
     expect(parseControlFrame('{"bridge":"error","code":"PEER_OFFLINE"}')).toEqual({ bridge: 'error', code: 'PEER_OFFLINE' });
     expect(parseControlFrame('AAAA')).toBeNull();
     expect(parseControlFrame('{"id":1,"result":"x"}')).toBeNull();

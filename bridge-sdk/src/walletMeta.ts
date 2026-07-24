@@ -50,7 +50,7 @@ export const SYNBO_WALLET: SynboWalletMeta = {
   androidPackage: 'com.synbowallet',
   scheme: 'synbowallet',
   bridgeScheme: 'synbo',
-  universalLinkHost: 'link.synbo.club',
+  universalLinkHost: 'bridge.synbo.ai',
   homepage: 'https://synbo.club',
   icon: SYNBO_WALLET_LOGO_DATA_URI,
   icons: {
@@ -64,7 +64,7 @@ export const SYNBO_WALLET: SynboWalletMeta = {
   },
   links: {
     native: 'synbowallet://',
-    universal: 'https://link.synbo.club',
+    universal: 'https://bridge.synbo.ai',
   },
 };
 
@@ -83,7 +83,8 @@ export function buildWalletConnectDeepLink(
 ): string {
   const encoded = encodeURIComponent(wcUri.trim());
   if (options?.universal) {
-    return `https://${SYNBO_WALLET.universalLinkHost}/wc?uri=${encoded}`;
+    // Keep pairing material out of HTTP access logs when the wallet is absent.
+    return `https://${SYNBO_WALLET.universalLinkHost}/wc#uri=${encoded}`;
   }
   return `${SYNBO_WALLET.scheme}://wc?uri=${encoded}`;
 }
@@ -112,7 +113,7 @@ export function buildBridgeLaunchUrl(
     }
     return (
       `https://${SYNBO_WALLET.universalLinkHost}/bridge` +
-      `?sid=${encodeURIComponent(sid)}&key=${encodeURIComponent(key)}`
+      `#sid=${encodeURIComponent(sid)}&key=${encodeURIComponent(key)}`
     );
   } catch {
     return trimmed;

@@ -37,7 +37,7 @@ export function buildOpenInWalletUrl(
 ): string {
   const encoded = encodeURIComponent(dappUrl);
   if (options?.universal) {
-    return `https://${SYNBO_WALLET.universalLinkHost}/open?url=${encoded}`;
+    return `https://${SYNBO_WALLET.universalLinkHost}/open#url=${encoded}`;
   }
   return `${SYNBO_WALLET.scheme}://open?url=${encoded}`;
 }

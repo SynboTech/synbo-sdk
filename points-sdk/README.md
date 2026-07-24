@@ -54,6 +54,8 @@ await points.getMyLedger({limit: 20}, accessToken);
 | `getMyLedger(query?, accessToken?)` | `GET /points-api/v1/me/ledger` | 按 cursor 分页读取不可变流水 |
 
 `limit` 会被 SDK约束到 `1–100`。流水包含积分变化、变化后余额、行为代码、来源 Client ID、操作者和元数据。
+`nextCursor` 是服务端生成的稳定不透明游标，同时包含时间和流水 ID；调用方只能原样回传，
+不能解析或自行生成。迁移期间服务端仍接受旧的 RFC3339 时间戳游标。
 
 所有积分整数均由 API、事务逻辑和数据库限制在 JavaScript 安全整数范围 `±9,007,199,254,740,991`；账户余额和累计值始终为非负安全整数，因此 SDK 使用 `number` 不会丢失精度。
 

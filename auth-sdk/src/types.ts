@@ -15,6 +15,12 @@ export type AuthClientSource = {
   origin?: string;
   rootDomain?: OfficialRootDomain;
   platform?: string;
+  /** Optional random per-install identifier; auth-server hashes it before storage. */
+  deviceId?: string;
+  /** Optional native device model for passive login-security analytics. */
+  deviceModel?: string;
+  /** Optional host application version. */
+  appVersion?: string;
 };
 
 export type AuthChallenge = {

@@ -22,6 +22,14 @@ export interface BridgeResponse {
     result?: unknown;
     error?: BridgeErrorShape;
 }
+export interface BridgeDappMetadata {
+    id?: string;
+    origin: string;
+    name?: string;
+    iconUrl?: string;
+    /** True only when the server resolved a listed dApp catalog entry. */
+    verified: boolean;
+}
 export type ControlFrame = {
     bridge: 'peer_joined';
 } | {

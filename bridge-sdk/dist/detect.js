@@ -14,7 +14,7 @@ export function isSynboWalletInjected(provider = typeof window !== 'undefined'
 export function buildOpenInWalletUrl(dappUrl, options) {
     const encoded = encodeURIComponent(dappUrl);
     if (options?.universal) {
-        return `https://${SYNBO_WALLET.universalLinkHost}/open?url=${encoded}`;
+        return `https://${SYNBO_WALLET.universalLinkHost}/open#url=${encoded}`;
     }
     return `${SYNBO_WALLET.scheme}://open?url=${encoded}`;
 }

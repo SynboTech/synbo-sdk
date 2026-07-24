@@ -164,8 +164,11 @@ export class AuthSdk {
   ): Promise<T> {
     try {
       const headers: Record<string, string> = {};
-      if (this.clientSource.clientId) headers['X-Synbo-Client-Id'] = this.clientSource.clientId;
-      if (this.clientSource.platform) headers['X-Synbo-Platform'] = this.clientSource.platform;
+      // Login and refresh already carry source metadata in JSON. Only
+      // authenticated activity calls need these two attribution headers; raw
+      // install identifiers are never repeated in proxy-visible headers.
+      if (options.accessToken && this.clientSource.clientId) headers['X-Synbo-Client-Id'] = this.clientSource.clientId;
+      if (options.accessToken && this.clientSource.platform) headers['X-Synbo-Platform'] = this.clientSource.platform;
       return await requestJSON<T>(this.http, path, {...options, headers});
     } catch (error) {
       throw toAuthApiError(error);

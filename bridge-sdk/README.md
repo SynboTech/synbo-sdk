@@ -7,7 +7,7 @@
 - **零运行时依赖**（WebCrypto + WebSocket）
 - **不要**装进 SynboWallet 当 Receiver（App 入站在 `features/bridge`）
 
-版本：`0.1.1` · 边界：[sdk-boundaries.md](../sdk-boundaries.md) · 选型：[DAPP_WALLET_CONNECTION.md](../DAPP_WALLET_CONNECTION.md)  
+版本：`0.2.0` · 边界：[sdk-boundaries.md](../sdk-boundaries.md) · 选型：[DAPP_WALLET_CONNECTION.md](../DAPP_WALLET_CONNECTION.md)
 协议细节：`Backend Web/docs/WALLET_BRIDGE_GUIDE.md`
 
 ---
@@ -125,6 +125,11 @@ session.on('session_expired', () => {
 | `BridgeProvider` | EIP-1193 风格包装（`request` / `on` / `removeListener`） |
 | `BridgeRequestError(code, message)` | SDK / 钱包错误（如 `4900` 断连） |
 
+钱包通过带 App JWT 的 HTTPS 会话身份接口读取 Bridge 按 Origin 固化的 dApp
+身份；不得信任二维码或 Relay 控制帧自行携带的 Origin。Universal Link 中的
+配对材料使用 Fragment，避免钱包未安装时进入 HTTP access log。服务端会拒绝
+客户端伪造的保留 `bridge` 控制帧。
+
 底层协议工具（一般不必直接用）：`encryptFrame` / `decryptFrame` / `generateSessionKey` / `buildPairingURI` / `parseControlFrame` 等。
 
 ---
@@ -136,7 +141,7 @@ import {buildWalletConnectDeepLink, SYNBO_WALLET} from '@synbo/bridge-sdk';
 
 const link = buildWalletConnectDeepLink(wcUri); // synbowallet://wc?uri=...
 const universal = buildWalletConnectDeepLink(wcUri, {universal: true});
-// https://link.synbo.club/wc?uri=...
+// https://bridge.synbo.ai/wc#uri=...
 ```
 
 列表展示用 `SYNBO_WALLET.name` / `SYNBO_WALLET.icon`。
@@ -165,7 +170,7 @@ if (isSynboWalletInjected()) {
 import {buildOpenInWalletUrl} from '@synbo/bridge-sdk';
 
 location.href = buildOpenInWalletUrl('https://your.dapp/', {universal: true});
-// synbowallet://open?url=...  /  https://link.synbo.club/open?url=...
+// synbowallet://open?url=...  /  https://bridge.synbo.ai/open#url=...
 ```
 
 ---
@@ -183,7 +188,7 @@ const wallet = getSynboWalletMeta();
 | --- | --- |
 | `scheme` | `synbowallet` |
 | `bridgeScheme` | `synbo`（QR：`synbo://bridge?...`） |
-| `universalLinkHost` | `link.synbo.club` |
+| `universalLinkHost` | `bridge.synbo.ai` |
 | `rdns` | `club.synbo.wallet` |
 
 包内 PNG（`assets/`）：`synbo-mark-128.png` / `synbo-mark.png` / `synbo-app-icon.png`。无打包器时优先用 `SYNBO_WALLET.icon`。

@@ -1,5 +1,5 @@
 export interface BridgeOptions {
-    /** Bridge API origin, e.g. "https://api.synbo.xyz". */
+    /** Bridge-server base URL (product001: https://bridge.synbo.ai or http://127.0.0.1:18087). */
     baseUrl: string;
     /** Deep link scheme for the pairing URI. */
     scheme?: string;
