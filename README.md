@@ -6,6 +6,7 @@
 |---|---|---|
 | `auth-sdk/` | `@synbo/auth-sdk` | Auth REST（会话 / 多地址 / 主页）；签发共享 JWT |
 | `points-sdk/` | `@synbo/points-sdk` | 用户积分账户与不可变流水；JWT 由宿主注入 |
+| `notification-sdk/` | `@synbo/notification-sdk` | 统一站内通知、未读数、阅读状态与偏好；JWT 由宿主注入 |
 | `blog-sdk/` | `@synbo/blog-sdk` | Vblog REST（`/blog-api/v1/*`）；JWT 由宿主注入 |
 | `wallet-api-sdk/` | `@synbo/wallet-api-sdk` | Wallet REST（config / runtime / dapps / updates） |
 | `bridge-sdk/` | `@synbo/bridge-sdk` | Wallet Bridge 出站（WS / E2E）+ 深链 / 品牌元数据；**勿**装进 App Receiver |
@@ -19,5 +20,6 @@
 ```json
 "@synbo/auth-sdk": "file:../sdk/auth-sdk",
 "@synbo/blog-sdk": "file:../sdk/blog-sdk",
-"@synbo/points-sdk": "file:../sdk/points-sdk"
+"@synbo/points-sdk": "file:../sdk/points-sdk",
+"@synbo/notification-sdk": "file:../sdk/notification-sdk"
 ```
