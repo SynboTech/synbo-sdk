@@ -18,6 +18,11 @@
 | `@synbo/points-sdk` | 已落地（待 App 薄适配） | 用户积分账户与只读流水：`/points-api/v1/me*` |
 | `@synbo/wallet-api-sdk` | 已落地（暂未对接 App） | Wallet REST：见下节 |
 | `@synbo/bridge-sdk` | 已有（**dApp 侧**） | Wallet Bridge 出站：建会话 / 出码 / EIP-1193；另含 `open` 深链助手（不建桥） |
+| `@synbo/doors-sdk` | 已落地（SynboDoors Web/Admin） | SynboDoor REST：由 `doors.openapi.json` 生成 |
+| `@synbo/fundraising-sdk` | 已落地（Fundraising 前端） | Fundraising REST：由 `fundraising.openapi.yaml` 生成 |
+| `@synbo/notification-sdk` | 已落地（待 App 薄适配） | 统一站内通知 REST |
+| `@synbo/mcs-sdk` | 已落地 | MCS 公开接入 REST（扁平错误体；写接口需幂等键才重试） |
+| `@synbo/news-sdk` | 已落地 | NEWS 公开 contents/feeds（契约 canonical：`news-sdk/openapi.public.yaml`） |
 | App Bridge Receiver | 已落地（App 内） | 扫码/深链加入、`role=wallet`、解密请求 → 审批 |
 | App 内置 Browser | 已有 | 注入 `window.ethereum`；深链 `synbowallet://open?url=`；**不走 Bridge** |
 | club-sdk | **不动** | 继续用 App 内 ClubRepository |
@@ -49,10 +54,14 @@
 FrontApp/sdk/blog-sdk          → @synbo/blog-sdk
 FrontApp/sdk/auth-sdk          → @synbo/auth-sdk
 FrontApp/sdk/points-sdk        → @synbo/points-sdk
+FrontApp/sdk/notification-sdk  → @synbo/notification-sdk
 FrontApp/sdk/wallet-api-sdk    → @synbo/wallet-api-sdk
 FrontApp/sdk/bridge-sdk        → @synbo/bridge-sdk
+FrontApp/sdk/doors-sdk         → @synbo/doors-sdk
+FrontApp/sdk/fundraising-sdk   → @synbo/fundraising-sdk
+FrontApp/sdk/mcs-sdk           → @synbo/mcs-sdk
+FrontApp/sdk/news-sdk          → @synbo/news-sdk
 ```
-
 ## 对接状态
 
 | 包 | SynboWallet |

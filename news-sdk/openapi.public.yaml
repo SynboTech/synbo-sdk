@@ -1,0 +1,409 @@
+openapi: 3.1.0
+info:
+  title: NEWS Service Public API
+  version: 0.9.0
+  description: User-facing published contents and feeds only. Admin and editorial
+    write APIs are excluded.
+servers:
+  - url: /
+paths:
+  /api/v1/contents:
+    get:
+      operationId: listPublishedContents
+      summary: List visible published content for the trusted platform
+      security:
+        - {}
+        - serviceToken: []
+      parameters:
+        - $ref: "#/components/parameters/PlatformHeader"
+        - $ref: "#/components/parameters/PlatformQuery"
+        - $ref: "#/components/parameters/LocaleQuery"
+        - name: channel
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            $ref: "#/components/schemas/ContentType"
+        - name: tag
+          in: query
+          schema:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9-]{0,79}$
+        - name: q
+          in: query
+          description: Weighted title, summary, and permitted body search across English
+            and Chinese content.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+        - name: publishedAfter
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: publishedBefore
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: cursor
+          in: query
+          description: Opaque cursor. Search cursors are bound to the normalized q value.
+          schema:
+            type: string
+            maxLength: 512
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Visible published content
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/RequestID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/contents/{contentId}:
+    get:
+      operationId: getPublishedContent
+      summary: Get visible published content for the trusted platform
+      security:
+        - {}
+        - serviceToken: []
+      parameters:
+        - name: contentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/PlatformHeader"
+        - $ref: "#/components/parameters/PlatformQuery"
+        - $ref: "#/components/parameters/LocaleQuery"
+      responses:
+        "200":
+          description: Visible published content detail
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/RequestID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/feeds/{feedKey}:
+    get:
+      operationId: getPublishedFeed
+      summary: Read a configured dynamic content feed for the trusted platform
+      security:
+        - {}
+        - serviceToken: []
+      parameters:
+        - name: feedKey
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9-]{0,79}$
+        - $ref: "#/components/parameters/PlatformHeader"
+        - $ref: "#/components/parameters/PlatformQuery"
+        - $ref: "#/components/parameters/LocaleQuery"
+        - name: cursor
+          in: query
+          description: Opaque cursor bound to the feed key and revision.
+          schema:
+            type: string
+            maxLength: 512
+        - name: limit
+          in: query
+          description: May reduce but cannot exceed the feed-configured page size.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Feed metadata and currently visible published content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicFeedResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+components:
+  schemas:
+    ContentListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentResponse"
+        nextCursor:
+          type: string
+    ContentResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - version
+        - type
+        - title
+        - source
+        - channels
+        - tags
+        - publishedAt
+        - pinned
+        - recommended
+        - requestedLocale
+        - resolvedLocale
+        - translationStatus
+        - fieldStatuses
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+        type:
+          $ref: "#/components/schemas/ContentType"
+        title:
+          type: string
+        summaryShort:
+          type: string
+        summaryDetail:
+          type: string
+        bodyMarkdown:
+          type: string
+          description: Present only on detail responses for full_text sources.
+        author:
+          type: string
+        source:
+          $ref: "#/components/schemas/ContentSource"
+        channels:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+        tags:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+        publishedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        pinned:
+          type: boolean
+        recommended:
+          type: boolean
+        requestedLocale:
+          type: string
+        resolvedLocale:
+          type: string
+        translationStatus:
+          $ref: "#/components/schemas/TranslationState"
+        fieldStatuses:
+          $ref: "#/components/schemas/TranslationFieldStatuses"
+    ContentSource:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - usageMode
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+          format: uri
+        publishedAt:
+          type: string
+          format: date-time
+        usageMode:
+          $ref: "#/components/schemas/UsageMode"
+    ContentType:
+      type: string
+      enum:
+        - news
+        - announcement
+        - article
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+        - requestId
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+    PublicFeedResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - key
+        - name
+        - description
+        - revision
+        - items
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        revision:
+          type: integer
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentResponse"
+        nextCursor:
+          type: string
+    TranslationFieldStatuses:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - summary
+      properties:
+        title:
+          $ref: "#/components/schemas/TranslationState"
+        summary:
+          $ref: "#/components/schemas/TranslationState"
+    TranslationState:
+      type: string
+      enum:
+        - not_requested
+        - processing
+        - ready
+        - stale
+        - failed
+        - fallback
+        - partial
+    UsageMode:
+      type: string
+      enum:
+        - full_text
+        - excerpt
+        - link_only
+  parameters:
+    LocaleQuery:
+      name: locale
+      in: query
+      required: false
+      schema:
+        type: string
+        enum:
+          - en
+          - zh-Hans
+          - ja
+    PlatformHeader:
+      name: X-Synbo-Platform
+      in: header
+      required: false
+      description: Requested platform for a Service Token. Ignored on anonymous web
+        requests.
+      schema:
+        type: string
+        pattern: ^[a-z0-9][a-z0-9-]{0,79}$
+    PlatformQuery:
+      name: platform
+      in: query
+      required: false
+      description: May confirm but cannot override the trusted platform identity.
+      schema:
+        type: string
+        pattern: ^[a-z0-9][a-z0-9-]{0,79}$
+  headers:
+    RequestID:
+      description: Request correlation identifier.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Invalid query, cursor, locale, or identifier
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Forbidden:
+      description: Scope or platform is not permitted
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalError:
+      description: A required dependency failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: No content is visible for the trusted platform
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Service Token is missing or invalid when service authentication is
+        attempted
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  securitySchemes:
+    serviceToken:
+      type: http
+      scheme: bearer
+      bearerFormat: nws.<credential-id>.<secret>
+      description: Service Token requiring the content:read scope.

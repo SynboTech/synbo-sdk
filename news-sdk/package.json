@@ -1,0 +1,31 @@
+{
+  "name": "@synbo/news-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NEWS Service public contents/feeds REST client (OpenAPI).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./generated": {
+      "types": "./dist/generated/openapi.d.ts",
+      "import": "./dist/generated/openapi.js"
+    }
+  },
+  "files": ["dist", "README.md", "openapi.public.yaml"],
+  "scripts": {
+    "gen": "node scripts/gen-types.mjs",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && vitest run",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.7"
+  }
+}
